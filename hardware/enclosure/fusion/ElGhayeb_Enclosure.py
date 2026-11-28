@@ -60,6 +60,7 @@ SERVO_SHAFT_FROM_END = 5.9
 SERVO_TAB_HOLES = 27.5
 SERVO_TAB_H = 16.0              # body height under the mounting tabs
 HORN_D, HORN_DEPTH = 21.0, 1.2
+HORN_BOSS_TOP = 4.2             # top of the horn boss: ceiling of the horn recess = 4.2 - 1.2 = 3.0 mm
 
 # Wall bracket (L shape): the camera hangs above the board and looks down at the class.
 # At 2.40 m, a level camera (vertical FOV ~41 deg) would miss the first ~3 m of rows;
@@ -213,10 +214,13 @@ def make_shell():
 
     # Servo horn mount under the floor: recess + centre screw access + 2 horn screw holes
     sy = D / 2
+    # Boss above the horn recess: the recess ceiling was only 0.4 mm (2 layers) and carried the
+    # whole moving mass through the horn screws. Now 3 mm (15 layers).
+    union(shell, cyl_z(0, sy, WALL - 0.5, HORN_BOSS_TOP, 30.0))
     cut(shell, cyl_z(0, sy, -EPS, HORN_DEPTH, HORN_D))
-    cut(shell, cyl_z(0, sy, -EPS, WALL + EPS, 3.5))
+    cut(shell, cyl_z(0, sy, -EPS, HORN_BOSS_TOP + EPS, 3.5))
     for x in (-7.0, 7.0):
-        cut(shell, cyl_z(x, sy, -EPS, WALL + EPS, 1.5))
+        cut(shell, cyl_z(x, sy, -EPS, HORN_BOSS_TOP + EPS, 1.5))
     return shell
 
 
