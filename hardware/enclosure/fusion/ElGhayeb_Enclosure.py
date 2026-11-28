@@ -61,6 +61,8 @@ SERVO_TAB_HOLES = 27.5
 SERVO_TAB_H = 16.0              # body height under the mounting tabs
 HORN_D, HORN_DEPTH = 21.0, 1.2
 HORN_BOSS_TOP = 4.2             # top of the horn boss: ceiling of the horn recess = 4.2 - 1.2 = 3.0 mm
+LIP_W, LIP_D = 2.0, 5.0         # stiffening lip inside the open back edge (5 mm: clears the perfboard at Y 40)
+RIB_TOP = 4.0                   # rib height limit: the SD card under the Pi starts at Z 4.3
 
 # Wall bracket (L shape): the camera hangs above the board and looks down at the class.
 # At 2.40 m, a level camera (vertical FOV ~41 deg) would miss the first ~3 m of rows;
@@ -217,6 +219,16 @@ def make_shell():
     # Boss above the horn recess: the recess ceiling was only 0.4 mm (2 layers) and carried the
     # whole moving mass through the horn screws. Now 3 mm (15 layers).
     union(shell, cyl_z(0, sy, WALL - 0.5, HORN_BOSS_TOP, 30.0))
+    # Stiffness: (a) a 2 mm lip inside the open back edge (wall stiffness + lid seat),
+    # (b) two low ribs from the horn boss to the side walls, kept below the Pi board (z < 5.6).
+    lw, ld = LIP_W, LIP_D
+    union(shell, box(-hx + WALL, hx - WALL, D - ld, D, H - WALL - lw, H - WALL))          # top lip
+    union(shell, box(-hx + WALL, hx - WALL, D - ld, D, WALL, WALL + lw))                  # bottom lip
+    union(shell, box(-hx + WALL, -hx + WALL + lw, D - ld, D, WALL, H - WALL))             # left lip
+    union(shell, box(hx - WALL - lw, hx - WALL, D - ld, D, WALL, H - WALL))               # right lip
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 15.0, sx * (hx - WALL)))
+        union(shell, box(x0, x1, sy - 1.0, sy + 1.0, WALL - 0.5, RIB_TOP))
     cut(shell, cyl_z(0, sy, -EPS, HORN_DEPTH, HORN_D))
     cut(shell, cyl_z(0, sy, -EPS, HORN_BOSS_TOP + EPS, 3.5))
     for x in (-7.0, 7.0):
