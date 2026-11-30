@@ -1,0 +1,72 @@
+# ==============================================================================
+# EL GHAYEB — Master Docker Compose (Full Stack)
+# Starts Postgres, Redis, Python AI Service, Node.js Backend, and React Frontend
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: elghayeb-postgres
+    environment:
+      POSTGRES_USER: elghayeb
+      POSTGRES_PASSWORD: elghayeb
+      POSTGRES_DB: elghayeb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elghayeb"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: elghayeb-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  ai:
+    build: ./ai-service
+    container_name: elghayeb-ai
+    volumes:
+      - insightface:/root/.insightface
+      - ./ai-service/models:/service/models:ro
+    ports:
+      - "8000:8000"
+
+  backend:
+    build: ./backend
+    container_name: elghayeb-backend
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://elghayeb:elghayeb@postgres:5432/elghayeb?schema=public
+      REDIS_URL: redis://redis:6379
+      AI_SERVICE_URL: http://ai:8000
+      JWT_SECRET: supersecret_elghayeb_key_change_me_in_production
+      CORS_ORIGIN: "http://localhost,http://localhost:5173,http://localhost:80,http://localhost:3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      ai: { condition: service_started }
+
+  frontend:
+    build: ./frontend
+    container_name: elghayeb-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  insightface:
