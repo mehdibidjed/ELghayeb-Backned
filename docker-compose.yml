@@ -2,9 +2,6 @@
 # EL GHAYEB — Master Docker Compose (Full Stack)
 # Starts Postgres, Redis, Python AI Service, Node.js Backend, and React Frontend
 # ==============================================================================
-
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
