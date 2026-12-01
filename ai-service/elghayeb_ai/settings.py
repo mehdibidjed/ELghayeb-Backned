@@ -6,10 +6,10 @@ from pathlib import Path
 
 SERVICE_DIR = Path(__file__).resolve().parent.parent
 
-# The face model code is the team's prototype in ../vision_model; we import it
-# as-is instead of copying it.
+# The face model code (the team's vision_model prototype) ships inside this
+# service, in ai-service/vision_model; we import it as-is.
 VISION_MODEL_DIR = Path(
-    os.environ.get("VISION_MODEL_DIR", SERVICE_DIR.parent.parent / "vision_model")
+    os.environ.get("VISION_MODEL_DIR", SERVICE_DIR / "vision_model")
 ).resolve()
 
 if not (VISION_MODEL_DIR / "app" / "face_detector.py").exists():

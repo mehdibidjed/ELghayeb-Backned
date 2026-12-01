@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: elghayeb
       POSTGRES_DB: elghayeb
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5433}:5432" # host 5432 is often taken by a local PostgreSQL
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -23,7 +23,7 @@ services:
     image: redis:7-alpine
     container_name: elghayeb-redis
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6380}:6379" # host 6379 is often taken by a local Redis
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -48,7 +48,11 @@ services:
       REDIS_URL: redis://redis:6379
       AI_SERVICE_URL: http://ai:8000
       JWT_SECRET: supersecret_elghayeb_key_change_me_in_production
-      CORS_ORIGIN: "http://localhost,http://localhost:5173,http://localhost:80,http://localhost:3000"
+      CORS_ORIGIN: "http://localhost,http://localhost:5173,http://localhost:80,http://localhost:8080,http://localhost:3000"
+      TZ: Africa/Algiers # "today" and session days follow local time
+      APP_TIMEZONE: Africa/Algiers
+      # Attendance assistant: the key comes from the git-ignored ./.env file
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     ports:
       - "3000:3000"
     depends_on:
@@ -60,7 +64,7 @@ services:
     build: ./frontend
     container_name: elghayeb-frontend
     ports:
-      - "80:80"
+      - "${WEB_PORT:-8080}:80" # host 80 is often taken by Apache
     depends_on:
       - backend
 

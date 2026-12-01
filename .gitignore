@@ -4,3 +4,14 @@ node_modules/
 dist/
 *.log
 .DS_Store
+.env
+
+# Demo student photos (faces = personal data): keep them local
+demo-photos/**/*.jpg
+demo-photos/**/*.jpeg
+demo-photos/**/*.png
+demo-photos/**/*.JPG
+demo-photos/**/*.JPEG
+demo-photos/**/*.PNG
+__pycache__/
+*.pyc

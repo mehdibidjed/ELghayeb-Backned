@@ -1,5 +1,5 @@
 # Runtime deps of the El Ghayeb AI service.
-# The face model code itself lives in ../vision_model (mounted / on PYTHONPATH).
+# The face model code itself lives in ./vision_model (added to sys.path by settings.py).
 fastapi>=0.115
 uvicorn[standard]>=0.30
 python-multipart>=0.0.9

@@ -1,6 +1,6 @@
 // npm run db:seed [-- --with-faces]
 // Creates an admin, a teacher, group GL5-G2, room S12 with one Pi Zero camera,
-// the 3 students of ../vision_model/data/students and a session happening now.
+// the 3 students of ai-service/vision_model/data/students and a session happening now.
 // --with-faces enrols their photos through the AI service (must be running).
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
@@ -12,7 +12,7 @@ import { newDeviceToken, sha256 } from '../src/lib/crypto.js';
 
 const prisma = new PrismaClient();
 const here = path.dirname(fileURLToPath(import.meta.url));
-const STUDENTS_DIR = process.env.SEED_STUDENTS_DIR ?? path.resolve(here, '../../vision_model/data/students');
+const STUDENTS_DIR = process.env.SEED_STUDENTS_DIR ?? path.resolve(here, '../../ai-service/vision_model/data/students');
 const withFaces = process.argv.includes('--with-faces');
 
 async function upsertTeacher(email, name, password, role) {

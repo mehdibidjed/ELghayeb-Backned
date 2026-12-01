@@ -36,6 +36,15 @@ const schema = z.object({
 
   // Run BullMQ workers inside the API process (simplest deployment).
   RUN_WORKERS: bool.default(true),
+
+  // Calendar days ("today", "last week") and PDF dates use this time zone.
+  APP_TIMEZONE: z.string().default('Africa/Algiers'),
+
+  // Attendance assistant (LLM, OpenAI-compatible API). Disabled without a key.
+  DEEPSEEK_API_KEY: z.string().optional(),
+  DEEPSEEK_BASE_URL: z.string().url().default('https://api.deepseek.com'),
+  DEEPSEEK_MODEL: z.string().default('deepseek-chat'),
+  DEEPSEEK_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
 });
 
 const parsed = schema.safeParse(process.env);

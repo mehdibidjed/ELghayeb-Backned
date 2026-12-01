@@ -8,10 +8,10 @@ WORKDIR /service
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY vision_model ./vision_model
 COPY elghayeb_ai ./elghayeb_ai
 COPY models ./models
 
-# vision_model is mounted here by docker-compose (../vision_model).
-ENV VISION_MODEL_DIR=/vision_model
+ENV VISION_MODEL_DIR=/service/vision_model
 EXPOSE 8000
 CMD ["uvicorn", "elghayeb_ai.main:app", "--host", "0.0.0.0", "--port", "8000"]

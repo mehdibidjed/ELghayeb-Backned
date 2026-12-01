@@ -8,7 +8,7 @@ export class AiServiceError extends Error {
   }
 }
 
-/** HTTP client for the Python AI service (ai-service/, wraps ../vision_model). */
+/** HTTP client for the Python AI service (ai-service/, wraps ai-service/vision_model). */
 export class AiClient {
   constructor({ baseUrl = env.AI_SERVICE_URL, timeoutMs = env.AI_TIMEOUT_MS } = {}) {
     this.baseUrl = baseUrl.replace(/\/$/, '');

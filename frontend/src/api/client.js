@@ -27,7 +27,40 @@ export async function fetchApi(path, options = {}) {
   return data;
 }
 
+/** Downloads an authenticated file (e.g. a PDF report) and saves it. */
+async function downloadFile(path, fallbackName) {
+  const token = localStorage.getItem('elghayeb_token');
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.message || data.error || `Erreur ${response.status}`);
+  }
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const name = disposition.match(/filename="?([^"]+)"?/)?.[1] || fallbackName;
+  const url = URL.createObjectURL(await response.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export const api = {
+  // Attendance assistant (LLM)
+  assistantStatus: () => fetchApi('/api/assistant/status'),
+  assistantHistory: () => fetchApi('/api/assistant/history'),
+  assistantClear: () => fetchApi('/api/assistant/history', { method: 'DELETE' }),
+  assistantChat: (message) =>
+    fetchApi('/api/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    }),
+  downloadReport: (path) => downloadFile(path, 'rapport_presence.pdf'),
+
   login: (email, password) =>
     fetchApi('/api/auth/login', {
       method: 'POST',
@@ -76,7 +109,12 @@ export const api = {
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      throw new Error(data.message || data.error || 'Erreur lors de l’enrôlement');
+      // 422: no photo accepted — show why (e.g. "found 0 faces, expected 1").
+      const reasons = (data.results || []).filter((r) => !r.accepted).map((r) => r.reason);
+      const reason = reasons.length
+        ? `Photo refusée : ${reasons.join(' ; ').replace(/found (\d+) faces, expected 1/g, '$1 visage(s) détecté(s), il en faut exactement 1')}`
+        : null;
+      throw new Error(reason || data.message || data.error || 'Erreur lors de l’enrôlement');
     }
     return response.json();
   },

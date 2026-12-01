@@ -3,7 +3,7 @@
 // whole pipeline can run without hardware.
 //
 //   DEVICE_TOKEN=dev_xxx npm run simulate:device
-//   env: SERVER_URL (ws://localhost:3000), SIM_IMAGES_DIR (../vision_model/data/classroom)
+//   env: SERVER_URL (ws://localhost:3000), SIM_IMAGES_DIR (ai-service/vision_model/data/classroom)
 import { readdir, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import WebSocket from 'ws';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SERVER_URL = process.env.SERVER_URL ?? 'ws://localhost:3000';
 const TOKEN = process.env.DEVICE_TOKEN;
-const IMAGES_DIR = process.env.SIM_IMAGES_DIR ?? path.resolve(here, '../../vision_model/data/classroom');
+const IMAGES_DIR = process.env.SIM_IMAGES_DIR ?? path.resolve(here, '../../ai-service/vision_model/data/classroom');
 const PING_MS = 30_000;
 
 if (!TOKEN) {

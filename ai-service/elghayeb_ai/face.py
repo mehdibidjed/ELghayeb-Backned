@@ -8,6 +8,8 @@ import numpy as np
 from . import settings  # noqa: F401  (puts vision_model on sys.path)
 from app.face_detector import FaceRecognizer  # vision_model/app/face_detector.py
 
+CLOSE_UP_DET_SIZE = (640, 640)  # fallback when the 1280 pass finds no face
+
 
 class FaceEngine:
     def __init__(self):
@@ -25,14 +27,33 @@ class FaceEngine:
                 self._recognizer = FaceRecognizer()
 
     def detect(self, image: np.ndarray) -> list[dict]:
-        """Same output shape as FaceRecognizer.process_image, but from memory (no file)."""
+        """Same output shape as FaceRecognizer.process_image, but from memory (no file).
+
+        vision_model detects at 1280x1280, tuned for small faces at the back of a
+        classroom. At that size SCRFD misses a face that fills the frame (enrolment
+        selfie, someone close to a laptop webcam), so when nothing is found we retry
+        at 640, then at 640 with a border that makes the face look smaller.
+        """
         self.load()
+        model = self._recognizer.model
+        det = model.det_model
         with self._lock:  # one inference at a time: the CPU is the bottleneck anyway
-            faces = self._recognizer.model.get(image)
+            default_size = det.input_size
+            faces, offset = model.get(image), 0
+            try:
+                if not faces:
+                    det.input_size = CLOSE_UP_DET_SIZE
+                    faces = model.get(image)
+                if not faces:
+                    offset = max(image.shape[:2]) // 2
+                    padded = cv2.copyMakeBorder(image, offset, offset, offset, offset, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+                    faces = model.get(padded)
+            finally:
+                det.input_size = default_size
         return [
             {
                 "face_id": i + 1,
-                "bbox": [round(float(v), 1) for v in f.bbox.tolist()],
+                "bbox": [round(float(v) - offset, 1) for v in f.bbox.tolist()],
                 "det_score": round(float(f.det_score), 4),
                 "embedding": f.normed_embedding.astype(np.float32),
             }

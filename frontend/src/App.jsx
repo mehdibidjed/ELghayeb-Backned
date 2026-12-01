@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from './api/client';
 import { getSocket, disconnectSocket } from './api/socket';
+import AssistantPanel from './components/AssistantPanel';
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem('elghayeb_token'));
@@ -254,7 +255,13 @@ export default function App() {
       if (selectedPhoto) {
         const formData = new FormData();
         formData.append('photos', selectedPhoto);
-        await api.enrollFaces(student.id, formData);
+        try {
+          await api.enrollFaces(student.id, formData);
+        } catch (err) {
+          // Photo refused: undo the creation so the same matricule can be retried.
+          await api.deleteStudent(student.id).catch(() => {});
+          throw err;
+        }
       }
 
       setNewName('');
@@ -1047,6 +1054,7 @@ export default function App() {
           </div>
         )}
       </main>
+      <AssistantPanel />
     </div>
   );
 }

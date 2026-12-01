@@ -17,7 +17,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "demo:week": "node scripts/demo-week.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -34,6 +35,7 @@
     "ioredis": "5.8.2",
     "jsonwebtoken": "9.0.2",
     "multer": "^2.5.0",
+    "pdfkit": "0.17.2",
     "pino": "10.1.0",
     "pino-http": "11.0.0",
     "socket.io": "4.8.1",

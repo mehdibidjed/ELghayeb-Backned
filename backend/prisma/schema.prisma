@@ -42,8 +42,29 @@ model Teacher {
   role         Role      @default(TEACHER)
   createdAt    DateTime  @default(now()) @map("created_at")
   sessions     Session[]
+  assistantMessages AssistantMessage[]
 
   @@map("teachers")
+}
+
+enum AssistantRole {
+  USER
+  ASSISTANT
+}
+
+// Conversation with the attendance assistant (LLM), one thread per teacher.
+// Only the visible text is kept; tool calls are re-run on each question.
+model AssistantMessage {
+  id          Int           @id @default(autoincrement())
+  teacherId   Int           @map("teacher_id")
+  teacher     Teacher       @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  role        AssistantRole
+  content     String
+  attachments Json? // e.g. [{ "type": "pdf", "url": "/api/reports/attendance.pdf?...", "label": "..." }]
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  @@index([teacherId, id])
+  @@map("assistant_messages")
 }
 
 model Group {

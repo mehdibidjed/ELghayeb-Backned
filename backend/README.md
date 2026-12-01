@@ -2,7 +2,7 @@
 
 Classroom attendance and behavior tracking. A **Raspberry Pi Zero** camera in
 each room, an **Express** backend, and a **Python AI service** that runs the
-team's face model from [`../vision_model`](../vision_model).
+team's face model, bundled in [`ai-service/vision_model`](../ai-service/vision_model).
 
 ```
  Pi Zero (camera, servo, LEDs)          Express backend (Node 20)                          Web platform (React)
@@ -57,8 +57,8 @@ src/
   ai/ai.client.js           HTTP client to ai-service
   routes/  middlewares/  lib/
 prisma/schema.prisma, seed.js
-ai-service/                 FastAPI wrapper around ../vision_model (+ YOLO behavior)
-scripts/device-simulator.js fake Pi Zero (sends ../vision_model/data/classroom/*.jpg)
+ai-service/                 FastAPI wrapper around ai-service/vision_model (+ YOLO behavior)
+scripts/device-simulator.js fake Pi Zero (sends ai-service/vision_model/data/classroom/*.jpg)
 scripts/demo-call.js        fake teacher client: login → call → live result
 docs/device-protocol.md     what the Pi must implement
 ```
@@ -74,7 +74,7 @@ cp .env.example .env                     # edit DATABASE_URL port and JWT_SECRET
 
 # 2. AI service (first start downloads buffalo_l, ~280 MB)
 cd ai-service && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn elghayeb_ai.main:app --port 8000      # VISION_MODEL_DIR defaults to ../../vision_model
+.venv/bin/uvicorn elghayeb_ai.main:app --port 8000      # VISION_MODEL_DIR defaults to ai-service/vision_model
 cd ..
 
 # 3. Backend
@@ -90,7 +90,7 @@ DEVICE_TOKEN=<token printed by the seed> npm run simulate:device
 node scripts/demo-call.js
 ```
 
-**Full stack in Docker:** `docker compose up -d --build`. The `ai` container mounts `../vision_model` read-only.
+**Full stack in Docker:** `docker compose up -d --build`. The face model code is built into the `ai` image.
 
 **Tests:** `npm test` (driver, manager, behavior aggregation) and `cd ai-service && .venv/bin/python -m unittest discover -s tests` (matcher).
 
