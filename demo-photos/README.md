@@ -19,4 +19,4 @@ npm run demo:week
 - Running it again for the same week replaces that week's sessions.
 - Options: `--week 2026-11-16` (any day of the week to fill), `--seed 42` (same random result).
 
-The photos are git-ignored (faces are personal data); only this README is committed.
+The photos are committed with the code so the demo works right after cloning.

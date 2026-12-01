@@ -314,7 +314,7 @@ Pour remplir **la semaine passée** avec des présences aléatoires réalistes (
 l'assistant et les PDF) :
 
 1. Mettez une photo de visage par étudiant dans `demo-photos/<Prénom Nom>/` (déjà prévus :
-   `Ahmed`, `Houssem Berkane`, `Iyad`, `Mehdi Bidjed`). Les photos restent locales (ignorées par git).
+   `Ahmed`, `Houssem Berkane`, `Iyad`, `Mehdi Bidjed`, avec leurs photos incluses dans le dépôt).
 2. Lancez, avec la plateforme démarrée :
    ```bash
    cd backend
@@ -354,7 +354,7 @@ différente par étudiant. Le relancer remplace la semaine. Options : `--week 20
 ├── hardware/pizero/            Code du Raspberry Pi Zero (caméra, servo, LED, WebSocket)
 ├── hardware/esp32cam/          Ancienne variante ESP32-CAM (non utilisée)
 ├── standalone-pizero/          Variante autonome tout-sur-le-Pi (Flask + SQLite, sans backend)
-└── demo-photos/                Photos locales pour le script de démonstration
+└── demo-photos/                Photos des étudiants pour le script de démonstration
 ```
 
 ---
