@@ -11,10 +11,12 @@ import json
 import logging
 import threading
 import asyncio
+from urllib.parse import urlparse, parse_qs
 from http import server
 import socketserver
 import websockets
 from PIL import Image, ImageDraw, ImageFont
+from servo_control import PanServo
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,7 +24,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("pizero_node")
 
-BACKEND_HOST = "10.212.33.224"
+BACKEND_HOST = "HOHO.local"
 BACKEND_PORT = 3000
 BACKEND_PATH = "/ws/device"
 DEVICE_TOKEN = "dev_xYLR6AgUbWg3zINJqu0iVWOlE_Wa0vbR"
@@ -33,6 +35,7 @@ STREAM_FPS = 30
 
 camera_active = False
 camera_error_msg = "Checking camera hardware..."
+servo = None
 
 HTML_PAGE = """<!DOCTYPE html>
 <html dir="rtl" lang="ar">
@@ -102,6 +105,55 @@ HTML_PAGE = """<!DOCTYPE html>
   }
   .info-label { color: #94a3b8; font-size: 12px; margin-bottom: 4px; }
   .info-val { color: #38bdf8; font-weight: 700; font-size: 15px; }
+  .servo-panel {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .servo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .angle-pill {
+    background: #0284c7;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 15px;
+    direction: ltr;
+  }
+  .servo-btns {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .servo-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .servo-btn:hover { background: #334155; border-color: #38bdf8; }
+  .servo-slider {
+    width: 100%;
+    max-width: 420px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -125,7 +177,68 @@ HTML_PAGE = """<!DOCTYPE html>
         <div class="info-val" id="backendStatus">متصل بالباك إند ✓</div>
       </div>
     </div>
+
+    <div class="servo-panel">
+      <div class="servo-header">
+        <span style="font-weight: 700; color: #f8fafc;">🎛️ التحكم في زاوية السيرفو (SG90)</span>
+        <span class="angle-pill">الزاوية: <span id="angleVal">0</span>°</span>
+      </div>
+      <div class="servo-btns">
+        <button class="servo-btn" onclick="moveServo(-40)">⬅️ يسار (-40°)</button>
+        <button class="servo-btn" onclick="moveServo(-20)">↖️ -20°</button>
+        <button class="servo-btn" onclick="moveServo(0)">⬆️ وسط (0°)</button>
+        <button class="servo-btn" onclick="moveServo(20)">↗️ +20°</button>
+        <button class="servo-btn" onclick="moveServo(40)">➡️ يمين (+40°)</button>
+        <button class="servo-btn" id="loopBtn" onclick="toggleLoop()" style="border-color:#10b981;color:#34d399;">🔄 حلقة مغلقة (-40° ↔ +40°)</button>
+      </div>
+      <input id="angleSlider" class="servo-slider" type="range" min="-60" max="60" value="0" onchange="moveServo(this.value)" oninput="document.getElementById('angleVal').textContent=this.value">
+    </div>
   </div>
+  <script>
+    let loopActive = false;
+    function updateAngleUI(a, loop) {
+      document.getElementById('angleVal').textContent = a;
+      document.getElementById('angleSlider').value = a;
+      if (typeof loop === 'boolean') {
+        loopActive = loop;
+        const btn = document.getElementById('loopBtn');
+        if (loopActive) {
+          btn.textContent = '⏹️ إيقاف الحلقة';
+          btn.style.background = '#7f1d1d';
+          btn.style.borderColor = '#ef4444';
+          btn.style.color = '#fca5a5';
+        } else {
+          btn.textContent = '🔄 حلقة مغلقة (-40° ↔ +40°)';
+          btn.style.background = '#1e293b';
+          btn.style.borderColor = '#10b981';
+          btn.style.color = '#34d399';
+        }
+      }
+    }
+    async function moveServo(angle) {
+      updateAngleUI(angle, false);
+      try {
+        await fetch('/servo/loop?active=0');
+        const res = await fetch('/servo?angle=' + encodeURIComponent(angle));
+        const data = await res.json();
+        if (typeof data.angle === 'number') updateAngleUI(data.angle);
+      } catch (e) {}
+    }
+    async function toggleLoop() {
+      try {
+        const res = await fetch('/servo/loop?active=' + (loopActive ? '0' : '1'));
+        const data = await res.json();
+        updateAngleUI(data.angle ?? 0, Boolean(data.loop));
+      } catch (e) {}
+    }
+    setInterval(async () => {
+      try {
+        const res = await fetch('/servo/status');
+        const data = await res.json();
+        if (typeof data.angle === 'number') updateAngleUI(data.angle, data.loop);
+      } catch (e) {}
+    }, 800);
+  </script>
 </body>
 </html>
 """
@@ -179,6 +292,58 @@ class StreamingHandler(server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(content)))
             self.end_headers()
             self.wfile.write(content)
+
+        elif self.path.startswith("/servo"):
+            parsed = urlparse(self.path)
+            if parsed.path == "/servo/status":
+                angle = servo.current_angle if servo else 0
+                loop_on = servo.loop_active if servo else False
+                body = json.dumps({"angle": angle, "loop": loop_on}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif parsed.path == "/servo/loop":
+                qs = parse_qs(parsed.query)
+                active = qs.get("active", ["1"])[0] in ("1", "true", "on")
+                if servo:
+                    if active:
+                        servo.start_sweep_loop(-40, 40)
+                    else:
+                        servo.stop_sweep_loop()
+                    angle = servo.current_angle
+                    loop_on = servo.loop_active
+                else:
+                    angle = 0
+                    loop_on = False
+                body = json.dumps({"angle": angle, "loop": loop_on}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif parsed.path == "/servo":
+                qs = parse_qs(parsed.query)
+                try:
+                    angle = int(qs.get("angle", ["0"])[0])
+                except ValueError:
+                    angle = 0
+                if servo:
+                    servo.stop_sweep_loop()
+                    threading.Thread(target=servo.set_angle, args=(angle,), daemon=True).start()
+                    shown_angle = max(-60, min(60, angle))
+                else:
+                    shown_angle = 0
+                body = json.dumps({"angle": shown_angle, "loop": False}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_error(404)
+                self.end_headers()
 
         elif self.path == "/stream.mjpg":
             self.send_response(200)
@@ -295,6 +460,8 @@ async def handle_server_command(ws, msg):
 
         for seq in range(shots):
             pos = pan[seq] if seq < len(pan) else 0
+            if servo and (shots > 1 or pos != 0):
+                await asyncio.to_thread(servo.set_angle, pos)
             with stream_output.condition:
                 frame = stream_output.frame
 
@@ -309,6 +476,9 @@ async def handle_server_command(ws, msg):
                 logger.info("Sent frame %d/%d (%d bytes)", seq + 1, shots, len(frame))
             await asyncio.sleep(0.15)
 
+        if servo and shots > 1:
+            await asyncio.to_thread(servo.center)
+
         await ws.send(json.dumps({
             "type": "capture_done",
             "requestId": req_id
@@ -316,9 +486,13 @@ async def handle_server_command(ws, msg):
         logger.info("Capture sequence finished for %s", req_id)
 
 def main():
+    global servo
     print("=" * 60)
     print("  EL GHAYEB - High Performance Pi Zero Node (Stream + Client)")
     print("=" * 60)
+
+    # 0. Initialize SG90 Pan Servo
+    servo = PanServo()
 
     # 1. Start HTTP Stream Server immediately in background thread
     http_thread = threading.Thread(target=start_http_server, daemon=True)
