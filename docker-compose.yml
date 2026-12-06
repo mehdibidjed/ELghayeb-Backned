@@ -64,7 +64,8 @@ services:
     build: ./frontend
     container_name: elghayeb-frontend
     ports:
-      - "${WEB_PORT:-8080}:80" # host 80 is often taken by Apache
+      - "80:80"
+      - "${WEB_PORT:-8080}:80" # both :80 and :8080 work
     depends_on:
       - backend
 

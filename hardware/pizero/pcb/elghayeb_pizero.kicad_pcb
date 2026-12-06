@@ -1,0 +1,38 @@
+(kicad_pcb
+  (version 20240108)
+  (generator "elghayeb_cad")
+  (generator_version "8.0")
+  (general (thickness 1.6))
+  (paper "A4")
+  (layers
+    (0 "F.Cu" signal)
+    (31 "B.Cu" signal)
+    (36 "B.SilkS" user "B.Silkscreen")
+    (37 "F.SilkS" user "F.Silkscreen")
+    (44 "Edge.Cuts" user)
+  )
+  (net 0 "")
+  (net 1 "+5V")
+  (net 2 "GND")
+  (net 3 "GPIO14_SERVO")
+
+  ;; Board outline: 65mm x 30mm (100,100 to 165,130)
+  (gr_rect (start 100 100) (end 165 130) (stroke (width 0.15) (type solid)) (layer "Edge.Cuts") (uuid "e0000001-0000-4000-8000-000000000001"))
+
+  ;; Mounting Holes M2.5 at 4 corners (3.5mm inset)
+  (gr_circle (center 103.5 103.5) (end 104.875 103.5) (stroke (width 0.15) (type solid)) (layer "Edge.Cuts") (uuid "m0000001-0000-4000-8000-000000000001"))
+  (gr_circle (center 161.5 103.5) (end 162.875 103.5) (stroke (width 0.15) (type solid)) (layer "Edge.Cuts") (uuid "m0000001-0000-4000-8000-000000000002"))
+  (gr_circle (center 103.5 126.5) (end 104.875 126.5) (stroke (width 0.15) (type solid)) (layer "Edge.Cuts") (uuid "m0000001-0000-4000-8000-000000000003"))
+  (gr_circle (center 161.5 126.5) (end 162.875 126.5) (stroke (width 0.15) (type solid)) (layer "Edge.Cuts") (uuid "m0000001-0000-4000-8000-000000000004"))
+
+  ;; Silkscreen Labels
+  (gr_text "EL GHAYEB PI-ZERO SERVO SHIELD v1.0" (at 132.5 127 0) (layer "F.SilkS") (effects (font (size 1.2 1.2) (thickness 0.2))) (uuid "s0000001-0000-4000-8000-000000000001"))
+  (gr_text "J2: SG90 (SIG / 5V / GND)" (at 132.5 122 0) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.18))) (uuid "s0000001-0000-4000-8000-000000000002"))
+
+  ;; Copper Traces: +5V (1.0mm), GND (1.0mm), GPIO14 (0.5mm)
+  (segment (start 108.4 102.5) (end 132.5 102.5) (width 1.0) (layer "F.Cu") (net 1) (uuid "t0000001-0000-4000-8000-000000000010"))
+  (segment (start 132.5 102.5) (end 132.5 118.0) (width 1.0) (layer "F.Cu") (net 1) (uuid "t0000001-0000-4000-8000-000000000011"))
+  (segment (start 113.5 102.5) (end 135.0 102.5) (width 1.0) (layer "B.Cu") (net 2) (uuid "t0000001-0000-4000-8000-000000000012"))
+  (segment (start 135.0 102.5) (end 135.0 118.0) (width 1.0) (layer "B.Cu") (net 2) (uuid "t0000001-0000-4000-8000-000000000013"))
+  (segment (start 116.0 102.5) (end 130.0 118.0) (width 0.5) (layer "F.Cu") (net 3) (uuid "t0000001-0000-4000-8000-000000000014"))
+)

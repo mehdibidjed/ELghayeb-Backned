@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>El Ghayeb — Schematic View (CAD / PDF)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .topbar-title {
+    color: #475569;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .pdf-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+  }
+  .pdf-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .sheet-wrap {
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .sheet {
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    max-width: 1120px;
+    width: 100%;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  @media print {
+    body { background: #ffffff; }
+    .topbar { display: none; }
+    .sheet-wrap { padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="topbar-title">Schematic View — El Ghayeb (Raspberry Pi Zero W)</span>
+    <button class="pdf-btn" onclick="window.print()">📄 Download .PDF</button>
+  </div>
+
+  <div class="sheet-wrap">
+    <div class="sheet">
+      <svg viewBox="0 0 1100 780" width="1100" height="780" xmlns="http://www.w3.org/2000/svg">
+        <rect width="1100" height="780" fill="#ffffff"/>
+
+        <!-- Outer CAD Border -->
+        <rect x="28" y="24" width="1044" height="732" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+        <rect x="44" y="40" width="1012" height="700" fill="none" stroke="#dc2626" stroke-width="1.2"/>
+
+        <!-- Grid Labels 1..6 and A..E -->
+        <g fill="#dc2626" font-family="monospace" font-size="11" text-anchor="middle">
+          <text x="128" y="36">1</text><text x="297" y="36">2</text><text x="466" y="36">3</text>
+          <text x="635" y="36">4</text><text x="804" y="36">5</text><text x="973" y="36">6</text>
+          <text x="128" y="751">1</text><text x="297" y="751">2</text><text x="466" y="751">3</text>
+          <text x="635" y="751">4</text><text x="804" y="751">5</text><text x="973" y="751">6</text>
+
+          <text x="36" y="112">A</text><text x="36" y="252">B</text><text x="36" y="392">C</text>
+          <text x="36" y="532">D</text><text x="36" y="672">E</text>
+          <text x="1064" y="112">A</text><text x="1064" y="252">B</text><text x="1064" y="392">C</text>
+          <text x="1064" y="532">D</text><text x="1064" y="672">E</text>
+        </g>
+
+        <!-- Title Block (bottom-right) -->
+        <g stroke="#dc2626" stroke-width="1.2" fill="none">
+          <rect x="740" y="670" width="316" height="70"/>
+          <line x1="740" y1="694" x2="1056" y2="694"/>
+          <line x1="740" y1="718" x2="1056" y2="718"/>
+          <line x1="940" y1="718" x2="940" y2="740"/>
+        </g>
+        <g fill="#dc2626" font-family="monospace" font-size="11">
+          <text x="750" y="686">Title: El Ghayeb — Pi Zero W Camera Node</text>
+          <text x="750" y="710">Project: Automated Attendance &amp; Behavior AI</text>
+          <text x="750" y="733">Date: 2026-12-06</text>
+          <text x="952" y="733">Sheet: 1/1</text>
+        </g>
+        <text x="54" y="732" fill="#dc2626" font-family="monospace" font-size="10">El Ghayeb Hardware CAD</text>
+
+        <!-- POWER SYMBOLS (+5V & GND) -->
+        <!-- +5V Top -->
+        <g stroke="#dc2626" stroke-width="1.4" fill="none">
+          <line x1="465" y1="125" x2="465" y2="155"/>
+          <polyline points="458,133 465,123 472,133"/>
+        </g>
+        <text x="465" y="116" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="11">U1_5V (+5V)</text>
+
+        <!-- GND Bottom -->
+        <g stroke="#dc2626" stroke-width="1.4" fill="none">
+          <line x1="465" y1="595" x2="465" y2="625"/>
+          <line x1="452" y1="625" x2="478" y2="625"/>
+          <line x1="457" y1="631" x2="473" y2="631"/>
+          <line x1="462" y1="637" x2="468" y2="637"/>
+        </g>
+        <text x="465" y="652" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="11">U1_GND</text>
+
+        <!-- U1: RASPBERRY PI ZERO W -->
+        <rect x="380" y="210" width="170" height="310" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+        <text x="465" y="345" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="13" font-weight="bold">U1</text>
+        <text x="465" y="365" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="12">Raspberry Pi</text>
+        <text x="465" y="382" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="12">Zero W v1.1</text>
+
+        <!-- U1 Pin Labels -->
+        <g fill="#dc2626" font-family="monospace" font-size="10">
+          <!-- Left side pins -->
+          <text x="388" y="245">Pin 2 (5V)</text>
+          <text x="388" y="275">Pin 4 (5V)</text>
+          <text x="388" y="315">Pin 1 (3V3)</text>
+          <text x="388" y="455">Pin 6 (GND)</text>
+          <text x="388" y="485">Pin 9 (GND)</text>
+          <!-- Right side pins -->
+          <text x="542" y="255" text-anchor="end">Pin 8 (GPIO14)</text>
+          <text x="542" y="315" text-anchor="end">Pin 12 (GPIO18)</text>
+          <text x="542" y="395" text-anchor="end">Pin 7 (GPIO4)</text>
+          <text x="542" y="475" text-anchor="end">CSI Port (15-Pin)</text>
+        </g>
+
+        <!-- GREEN WIRES (NETS) -->
+        <g stroke="#10b981" stroke-width="1.3" fill="none">
+          <!-- 5V distribution rail -->
+          <polyline points="380,241 340,241 340,155 880,155"/>
+          <polyline points="380,271 340,271"/>
+          <line x1="465" y1="155" x2="465" y2="155"/>
+          <!-- C1 1000uF connection -->
+          <line x1="250" y1="155" x2="340" y2="155"/>
+          <line x1="250" y1="155" x2="250" y2="230"/>
+          <line x1="250" y1="270" x2="250" y2="595"/>
+          <!-- J5 5V Input -->
+          <line x1="880" y1="155" x2="880" y2="230"/>
+          <line x1="880" y1="305" x2="880" y2="595"/>
+
+          <!-- GND distribution rail -->
+          <polyline points="380,451 340,451 340,595 880,595"/>
+          <polyline points="380,481 340,481"/>
+
+          <!-- GPIO 14 -> SG90 Servo -->
+          <polyline points="550,251 670,251 670,251"/>
+          <line x1="720" y1="155" x2="720" y2="225"/>
+          <polyline points="720,285 720,595"/>
+
+          <!-- GPIO 18 -> R1 (330R) -> WS2812 Ring -->
+          <line x1="550" y1="311" x2="600" y2="311"/>
+          <line x1="650" y1="311" x2="680" y2="311"/>
+          <polyline points="725,155 725,295"/>
+          <polyline points="725,355 725,595"/>
+
+          <!-- GPIO 4 -> R2 (1k) -> Q1 (2N2222) -> R3 (68R) -> D1 Flash LED -->
+          <line x1="550" y1="391" x2="585" y2="391"/>
+          <line x1="635" y1="391" x2="670" y2="391"/>
+          <line x1="710" y1="391" x2="735" y2="391"/>
+          <line x1="785" y1="391" x2="815" y2="391"/>
+          <polyline points="690,415 690,595"/>
+          <polyline points="835,155 835,365"/>
+
+          <!-- CSI Camera -->
+          <line x1="550" y1="471" x2="670" y2="471"/>
+          <polyline points="720,505 720,595"/>
+        </g>
+
+        <!-- Junction Dots -->
+        <g fill="#10b981">
+          <circle cx="340" cy="241" r="2.5"/><circle cx="340" cy="271" r="2.5"/>
+          <circle cx="340" cy="451" r="2.5"/><circle cx="340" cy="481" r="2.5"/>
+          <circle cx="465" cy="155" r="2.5"/><circle cx="465" cy="595" r="2.5"/>
+          <circle cx="720" cy="155" r="2.5"/><circle cx="720" cy="595" r="2.5"/>
+          <circle cx="835" cy="155" r="2.5"/><circle cx="690" cy="595" r="2.5"/>
+        </g>
+
+        <!-- COMPONENTS (RED CAD SYMBOLS) -->
+        <!-- C1: 1000uF Capacitor -->
+        <g stroke="#dc2626" stroke-width="1.5" fill="none">
+          <line x1="234" y1="230" x2="266" y2="230"/>
+          <path d="M 234 244 Q 250 236 266 244"/>
+          <line x1="250" y1="240" x2="250" y2="270"/>
+        </g>
+        <text x="215" y="236" text-anchor="end" fill="#dc2626" font-family="monospace" font-size="11">C1</text>
+        <text x="215" y="250" text-anchor="end" fill="#dc2626" font-family="monospace" font-size="10">1000µF</text>
+
+        <!-- J2: SG90 Servo -->
+        <rect x="670" y="225" width="100" height="60" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="720" y="250" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="11" font-weight="bold">J2: SG90</text>
+        <text x="720" y="266" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">Pan Servo</text>
+
+        <!-- R1: 330 Ohm -->
+        <rect x="600" y="303" width="50" height="16" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="625" y="297" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">R1 330Ω</text>
+
+        <!-- J3: WS2812 Ring -->
+        <rect x="680" y="295" width="100" height="60" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="730" y="320" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="11" font-weight="bold">J3: WS2812</text>
+        <text x="730" y="336" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">12-LED Ring</text>
+
+        <!-- R2: 1k Ohm -->
+        <rect x="585" y="383" width="50" height="16" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="610" y="377" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">R2 1kΩ</text>
+
+        <!-- Q1: 2N2222 NPN -->
+        <circle cx="690" cy="391" r="18" fill="#ffffff" stroke="#dc2626" stroke-width="1.4"/>
+        <line x1="683" y1="381" x2="683" y2="401" stroke="#dc2626" stroke-width="2"/>
+        <line x1="670" y1="391" x2="683" y2="391" stroke="#dc2626" stroke-width="1.4"/>
+        <line x1="683" y1="386" x2="700" y2="375" stroke="#dc2626" stroke-width="1.4"/>
+        <line x1="683" y1="396" x2="700" y2="407" stroke="#dc2626" stroke-width="1.4"/>
+        <text x="690" y="368" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">Q1 2N2222</text>
+
+        <!-- R3: 68 Ohm -->
+        <rect x="735" y="383" width="50" height="16" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="760" y="377" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">R3 68Ω</text>
+
+        <!-- D1: Flash LED -->
+        <polygon points="815,378 815,404 838,391" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <line x1="838" y1="378" x2="838" y2="404" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="826" y="420" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">D1 Flash</text>
+
+        <!-- CAM1: OV5647 -->
+        <rect x="670" y="445" width="110" height="60" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="725" y="470" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="11" font-weight="bold">CAM1: OV5647</text>
+        <text x="725" y="486" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">Camera v1.3</text>
+
+        <!-- J5: External 5V Power -->
+        <rect x="850" y="230" width="60" height="75" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="880" y="262" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="11" font-weight="bold">J5</text>
+        <text x="880" y="278" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="10">5V 2A</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

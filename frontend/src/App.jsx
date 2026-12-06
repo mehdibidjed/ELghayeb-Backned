@@ -127,8 +127,10 @@ export default function App() {
     };
 
     const onBehaviorUpdate = (b) => {
-      if (b.stats?.attentive_pct !== undefined) {
-        setBehaviorHistory((prev) => [...prev.slice(-15), Math.round(b.stats.attentive_pct)]);
+      if (b.sessionId && currentSession?.id && b.sessionId !== currentSession.id) return;
+      const pct = b.stats?.attentivePct ?? b.stats?.attentive_pct ?? b.frame?.attentivePct;
+      if (pct !== undefined && pct !== null) {
+        setBehaviorHistory((prev) => [...prev.slice(-15), Math.round(pct)]);
       }
     };
 
@@ -385,7 +387,11 @@ export default function App() {
           </nav>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <span style={{ fontSize: 14, color: '#cbd5e1' }}>{user?.name} ({user?.role})</span>
+          {(user?.name || user?.teacher?.name) && (
+            <span style={{ fontSize: 14, color: '#cbd5e1' }}>
+              {user?.name || user?.teacher?.name} ({user?.role || user?.teacher?.role || 'TEACHER'})
+            </span>
+          )}
           <button onClick={handleLogout} style={styles.logoutBtn}>Déconnexion</button>
         </div>
       </header>
@@ -507,7 +513,7 @@ export default function App() {
                     <span style={{ fontWeight: 600, color: '#38bdf8', fontSize: 15 }}>البث المباشر - Raspberry Pi Zero W (1280x720 HD @ 30 FPS)</span>
                   </div>
                   <a
-                    href="http://10.168.204.166:8080"
+                    href="http://houssem.local:8080"
                     target="_blank"
                     rel="noreferrer"
                     style={{ fontSize: 13, color: '#38bdf8', textDecoration: 'none', backgroundColor: '#0f172a', padding: '6px 12px', borderRadius: 6, border: '1px solid #334155' }}
@@ -517,7 +523,7 @@ export default function App() {
                 </div>
                 <div style={{ borderRadius: 8, overflow: 'hidden', backgroundColor: '#000', maxHeight: 520, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                   <img
-                    src="http://10.168.204.166:8080/stream.mjpg"
+                    src="http://houssem.local:8080/stream.mjpg"
                     alt="Pi Zero Live Stream"
                     style={{ maxWidth: '100%', maxHeight: 520, height: 'auto', display: 'block' }}
                   />
@@ -553,11 +559,11 @@ export default function App() {
                 <table style={styles.table}>
                   <thead>
                     <tr style={{ textAlign: 'left', borderBottom: '1px solid #334155', color: '#94a3b8', fontSize: 13 }}>
-                      <th style={{ padding: '12px 16px' }}>Étudiant</th>
-                      <th style={{ padding: '12px 10px' }}>Matricule</th>
-                      <th style={{ padding: '12px 10px' }}>Statut</th>
-                      <th style={{ padding: '12px 10px' }}>Confiance (AI)</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'right' }}>Correction</th>
+                      <th style={{ padding: '10px 8px' }}>Étudiant</th>
+                      <th style={{ padding: '10px 6px' }}>Matricule</th>
+                      <th style={{ padding: '10px 6px' }}>Statut</th>
+                      <th style={{ padding: '10px 6px' }}>Confiance</th>
+                      <th style={{ padding: '10px 8px', textAlign: 'right' }}>Correction</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -569,10 +575,10 @@ export default function App() {
 
                       return (
                         <tr key={row.student.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                          <td style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <td style={{ padding: '10px 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
                             <div style={{
-                              width: 32,
-                              height: 32,
+                              width: 28,
+                              height: 28,
                               flexShrink: 0,
                               borderRadius: '50%',
                               backgroundColor: '#334155',
@@ -580,16 +586,17 @@ export default function App() {
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontWeight: 600,
+                              fontSize: 12,
                               color: '#38bdf8'
                             }}>
                               {row.student.name.charAt(0)}
                             </div>
-                            <span title={row.student.name} style={{ fontWeight: 500, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.student.name}</span>
+                            <span title={row.student.name} style={{ fontWeight: 500, fontSize: 13, maxWidth: 115, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.student.name}</span>
                           </td>
-                          <td style={{ padding: '12px 10px', color: '#94a3b8', fontSize: 13, whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '10px 6px', color: '#94a3b8', fontSize: 12, whiteSpace: 'nowrap' }}>
                             {row.student.matricule}
                           </td>
-                          <td style={{ padding: '12px 10px', whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '10px 6px', whiteSpace: 'nowrap' }}>
                             <span style={{
                               ...styles.badge,
                               backgroundColor: isPresent ? '#064e3b' : isAbsent ? '#7f1d1d' : isReview ? '#78350f' : '#334155',
@@ -598,10 +605,10 @@ export default function App() {
                               {status === 'PRESENT' ? 'Présent' : status === 'ABSENT' ? 'Absent' : status === 'REVIEW' ? 'À vérifier' : 'Non marqué'}
                             </span>
                           </td>
-                          <td style={{ padding: '12px 10px', color: '#cbd5e1', whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '10px 6px', color: '#cbd5e1', fontSize: 13, whiteSpace: 'nowrap' }}>
                             {row.attendance?.confidence ? `${Math.round(row.attendance.confidence * 100)}%` : '—'}
                           </td>
-                          <td style={{ padding: '12px 16px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <div style={{ display: 'inline-flex', gap: 4 }}>
                               <button
                                 onClick={() => handleManualStatusChange(row.attendance?.id, 'PRESENT')}
